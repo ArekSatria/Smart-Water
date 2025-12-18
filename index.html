@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Water - Monitoring Kualitas Air</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <!-- ================= LOGIN SCREEN ================= -->
+    <div id="login-screen" class="login-page">
+      <div class="login-hero">
+        <h1>Smart Water</h1>
+        <p>
+          Pantau kualitas air secara <span>real-time</span> dengan tampilan
+          dashboard yang modern dan intuitif.
+        </p>
+        <ul>
+          <li>Monitoring pH otomatis</li>
+          <li>Visualisasi grafik historis</li>
+          <li>Export data untuk analisis</li>
+        </ul>
+      </div>
+      <div class="login-card glass">
+        <h2>Login Pengguna</h2>
+        <p class="login-subtitle">
+          Masuk untuk melihat dashboard dan memantau kualitas air.
+        </p>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Masukkan username" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Masukkan password"
+          />
+        </div>
+        <button class="btn primary-btn" onclick="login()">Masuk</button>
+        <p id="login-error" class="login-error"></p>
+        <p class="login-hint">Hint: ubd_bermutu / 0123</p>
+      </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div id="dashboard" class="app hidden">
+      <aside class="sidebar glass">
+        <div class="sidebar-header">
+          <div class="logo-circle">SW</div>
+          <div>
+            <h2>Smart Water</h2>
+            <span class="tag">Monitoring</span>
+          </div>
+        </div>
+        <nav class="menu">
+          <button class="menu-item active" data-view="overview">
+            <span class="icon">📊</span>
+            <span>Overview</span>
+          </button>
+          <button class="menu-item" data-view="analytics">
+            <span class="icon">📈</span>
+            <span>Analytics</span>
+          </button>
+          <button class="menu-item" data-view="alerts">
+            <span class="icon">🔔</span>
+            <span>Alert & Threshold</span>
+          </button>
+          <button class="menu-item" data-view="about">
+            <span class="icon">ℹ️</span>
+            <span>Tentang Sistem</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn secondary-btn full" onclick="logout()">
+            Logout
+          </button>
+          <small class="sidebar-meta">v1.0 • Smart Water Monitoring</small>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 id="pageTitle">Dashboard Kualitas Air</h1>
+            <p id="pageSubtitle">
+              Ringkasan kondisi air dan riwayat pembacaan pH.
+            </p>
+          </div>
+          <div class="topbar-info">
+            <span class="pill" id="connectionStatus">Status: Offline</span>
+            <span class="pill secondary" id="lastUpdate"
+              >Terakhir update: -</span
+            >
+            <div class="topbar-actions">
+              <button id="themeToggle" class="btn ghost-btn" type="button">
+                🌙 Dark
+              </button>
+              <button
+                id="refreshButton"
+                class="btn ghost-btn"
+                type="button"
+                onclick="manualRefresh()"
+              >
+                ⟳ Refresh
+              </button>
+              <label class="auto-refresh-toggle">
+                <input type="checkbox" id="autoRefreshToggle" checked />
+                <span>Auto refresh</span>
+              </label>
+            </div>
+          </div>
+        </header>
+
+        <!-- ========== VIEW: OVERVIEW (DEFAULT) ========== -->
+        <section id="view-overview" class="view active-view">
+          <div class="grid grid-3">
+            <div class="card glass highlight" id="phCard">
+              <div class="card-header">
+                <h3>Nilai pH Saat Ini</h3>
+                <span id="phStatus" class="status-pill">-</span>
+              </div>
+              <div class="ph-value-wrapper">
+                <span id="phValue" class="ph-value">--</span>
+                <span class="ph-unit">pH</span>
+              </div>
+              <p id="waterStatus" class="ph-desc">Menunggu data terbaru...</p>
+            </div>
+
+            <div class="card glass">
+              <div class="card-header">
+                <h3>Info Batas Aman</h3>
+              </div>
+              <ul class="info-list">
+                <li><span class="dot good"></span> 6.5 - 8.5 • Layak</li>
+                <li>
+                  <span class="dot warning"></span> 6.0 - 6.5 / 8.5 - 9.0 •
+                  Perlu perhatian
+                </li>
+                <li>
+                  <span class="dot bad"></span> &lt; 6.0 atau &gt; 9.0 • Tidak
+                  layak
+                </li>
+              </ul>
+            </div>
+
+            <div class="card glass">
+              <div class="card-header">
+                <h3>Statistik pH (riwayat)</h3>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <span class="label">Rata-rata</span>
+                  <span id="statAvg" class="value">-</span>
+                </div>
+                <div class="stat-item">
+                  <span class="label">Tertinggi</span>
+                  <span id="statMax" class="value">-</span>
+                </div>
+                <div class="stat-item">
+                  <span class="label">Terendah</span>
+                  <span id="statMin" class="value">-</span>
+                </div>
+              </div>
+              <div class="trend-row">
+                <span class="label">Tren</span>
+                <span id="statTrend" class="trend-pill">-</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-2 layout-bottom">
+            <div class="card glass chart-card">
+              <div class="card-header">
+                <h3>Grafik Riwayat pH</h3>
+                <span class="badge" id="chartRangeLabel"
+                  >50 pembacaan terakhir</span
+                >
+              </div>
+              <canvas id="phChart"></canvas>
+            </div>
+
+            <div class="card glass table-card">
+              <div class="card-header">
+                <h3>Riwayat Pembacaan</h3>
+                <div class="table-controls">
+                  <input
+                    type="text"
+                    id="historySearch"
+                    class="table-search"
+                    placeholder="Cari ID, status, atau waktu..."
+                  />
+                  <select id="historyRange" class="table-range">
+                    <option value="10">10 data</option>
+                    <option value="25">25 data</option>
+                    <option value="50" selected>50 data</option>
+                  </select>
+                  <button
+                    class="btn secondary-btn small-btn"
+                    type="button"
+                    onclick="exportCSV()"
+                  >
+                    ⬇️ CSV
+                  </button>
+                </div>
+              </div>
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>pH</th>
+                      <th>Kelayakan</th>
+                      <th>Waktu</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: ANALYTICS ========== -->
+        <section id="view-analytics" class="view">
+          <div class="grid grid-2">
+            <div class="card glass chart-card">
+              <div class="card-header">
+                <h3>Distribusi Nilai pH</h3>
+                <span class="badge">Histogram</span>
+              </div>
+              <canvas id="phHistogram"></canvas>
+            </div>
+
+            <div class="card glass">
+              <div class="card-header">
+                <h3>Insight Otomatis</h3>
+              </div>
+              <ul class="info-list" id="analyticsInsight">
+                <li>Menunggu data riwayat untuk menganalisis tren...</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: ALERTS & THRESHOLD ========== -->
+        <section id="view-alerts" class="view">
+          <div class="grid grid-2">
+            <div class="card glass">
+              <div class="card-header">
+                <h3>Pengaturan Batas pH</h3>
+              </div>
+              <div class="form-grid">
+                <div class="form-group-inline">
+                  <label for="minPh">pH minimum layak</label>
+                  <input type="number" id="minPh" step="0.1" value="6.5" />
+                </div>
+                <div class="form-group-inline">
+                  <label for="maxPh">pH maksimum layak</label>
+                  <input type="number" id="maxPh" step="0.1" value="8.5" />
+                </div>
+              </div>
+              <button
+                class="btn primary-btn"
+                type="button"
+                onclick="saveThreshold()"
+              >
+                Simpan Batas
+              </button>
+              <p class="small-text">
+                Batas ini disimpan di browser (localStorage) dan akan
+                memengaruhi penentuan status layak/tidak pada kartu utama.
+              </p>
+            </div>
+
+            <div class="card glass">
+              <div class="card-header">
+                <h3>Log Alert Terbaru</h3>
+              </div>
+              <div class="table-wrapper small-table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Waktu</th>
+                      <th>pH</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alertLog"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== VIEW: ABOUT ========== -->
+        <section id="view-about" class="view">
+          <div class="grid grid-2">
+            <div class="card glass">
+              <div class="card-header">
+                <h3>Tentang Smart Water</h3>
+              </div>
+              <p class="small-text">
+                Smart Water adalah dashboard monitoring kualitas air dengan
+                fokus pada parameter pH. Sistem ini terhubung dengan perangkat
+                IoT (misalnya Arduino/ESP) yang mengirimkan data pH ke server
+                secara berkala.
+              </p>
+              <ul class="info-list">
+                <li>Visualisasi real-time pH air.</li>
+                <li>Grafik riwayat dan export data CSV.</li>
+                <li>Alert berdasarkan batas aman yang dapat disesuaikan.</li>
+              </ul>
+            </div>
+
+            <div class="card glass">
+              <div class="card-header">
+                <h3>Info Koneksi</h3>
+              </div>
+              <p class="small-text">
+                URL API saat ini:
+                <code id="apiUrlDisplay"></code>
+              </p>
+              <p class="small-text" id="aboutConnectionNote">
+                Status koneksi akan diperbarui otomatis ketika data berhasil
+                diambil dari server backend (PHP).
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Water - Admin Data pH</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar glass">
+        <div class="sidebar-header">
+          <div class="logo-circle">SW</div>
+          <div>
+            <h2>Smart Water</h2>
+            <span class="tag">Admin Panel</span>
+          </div>
+        </div>
+        <nav class="menu">
+          <a href="index.html" class="menu-item">
+            <span class="icon">🏠</span>
+            <span>Kembali ke Dashboard</span>
+          </a>
+          <button class="menu-item active">
+            <span class="icon">🗂</span>
+            <span>Kelola Data pH</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <small class="sidebar-meta">Admin • Kelola data pH</small>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1>Kelola Data pH</h1>
+            <p>Halaman khusus admin untuk mengedit dan menghapus data pH.</p>
+          </div>
+        </header>
+
+        <section class="card glass table-card">
+          <div class="card-header">
+            <h3>Data pH Tersimpan</h3>
+            <div class="table-controls">
+              <input
+                type="text"
+                id="adminSearch"
+                class="table-search"
+                placeholder="Cari ID, status, atau waktu..."
+              />
+              <select id="adminRange" class="table-range">
+                <option value="25">25 data</option>
+                <option value="50" selected>50 data</option>
+                <option value="100">100 data</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>pH</th>
+                  <th>Kelayakan</th>
+                  <th>Waktu</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
+
+
